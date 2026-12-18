@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Trò Chơi Gõ Nhịp Phách</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f1;
+    --bg2:#e3ece8;
+    --card:#ffffff;
+    --card2:#f7f9f8;
+    --ink:#16211d;
+    --muted:#5b6b64;
+    --line:#d8e2dd;
+    --teal:#0e7c6b;
+    --teal-dark:#0a5f52;
+    --coral:#e94f37;
+    --coral-dark:#c93a26;
+    --amber:#f2a007;
+    --green:#1a9e54;
+    --yellow:#e9a100;
+    --red:#d93a2b;
+    --staff:#c9d6d0;
+    --shadow:0 10px 30px rgba(18,40,33,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1513;
+      --bg2:#131c19;
+      --card:#1a2420;
+      --card2:#202c27;
+      --ink:#eef5f1;
+      --muted:#a7bab1;
+      --line:#2e3d36;
+      --teal:#2bb79b;
+      --teal-dark:#1f8f78;
+      --staff:#33443c;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Be Vietnam Pro", system-ui, -apple-system, Segoe UI, sans-serif;
+    background:
+      radial-gradient(900px 400px at 15% -5%, rgba(14,124,107,.14), transparent 60%),
+      radial-gradient(700px 380px at 95% 0%, rgba(233,79,55,.10), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+  }
+  button,select,input{font:inherit}
+  button,[role="button"]{min-height:44px}
+  .wrap{max-width:880px;margin:0 auto;padding:16px 14px 28px}
+
+  /* Header stats */
+  .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-bottom:12px}
+  .stat{
+    flex:1;min-width:100px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);
+  }
+  .stat .label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .stat .value{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:26px;font-weight:800;line-height:1.1}
+  .stat .value small{font-size:14px;color:var(--muted);font-weight:600}
+  .stars-mini{color:var(--amber);letter-spacing:2px;font-size:18px !important}
+
+  /* Main card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-head{padding:16px 16px 6px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .card-head h1{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:clamp(22px,4.5vw,30px);line-height:1.15;margin:0;font-weight:800}
+  .card-head p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:52ch}
+  .badge{
+    background:var(--teal);color:#fff;font-weight:800;font-size:12px;padding:7px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge.hard{background:var(--coral)}
+  .badge.med{background:var(--amber);color:#231a00}
+
+  /* Level + pattern controls */
+  .controls{padding:10px 16px 4px;display:flex;flex-direction:column;gap:12px}
+  .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .seg button{
+    flex:1;border:0;background:transparent;border-radius:999px;padding:10px 6px;font-weight:800;font-size:14px;color:var(--muted);cursor:pointer;
+  }
+  .seg button.active{background:var(--ink);color:var(--card)}
+  @media (prefers-color-scheme: dark){ .seg button.active{background:#eef5f1;color:#14201b} }
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row .grow{flex:1}
+  .pattern-nav{display:flex;gap:8px;align-items:center}
+  .icon-btn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;
+    font-size:18px;display:grid;place-items:center;color:var(--ink)
+  }
+  .pattern-name{font-weight:800;font-size:15px}
+  .pattern-sub{font-size:12.5px;color:var(--muted)}
+  .tempo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  @media(max-width:560px){
+    .tempo .bpm{min-width:70px}
+    .tempo input[type="range"]{min-width:120px}
+    #metroBtn{flex:1 1 100% !important;width:100%}
+  }
+  .tempo .bpm{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;min-width:86px}
+  .tempo .bpm small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  input[type="range"]{flex:1;accent-color:var(--teal);height:36px}
+
+  /* Staff / rhythm display — bản nhạc thật: 1 dòng kẻ, nốt có đuôi như mẫu */
+  .stage{padding:14px 16px 6px}
+  .staff-box{
+    position:relative;border:1px solid var(--line);border-radius:16px;
+    background:#fffdf4;
+    background-image:radial-gradient(ellipse at 30% 0%, rgba(180,150,80,.07), transparent 60%);
+    padding:10px 8px 2px;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 40px rgba(190,160,90,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    .staff-box{background:#f7f1de;background-image:radial-gradient(ellipse at 30% 0%, rgba(180,150,80,.10), transparent 60%)}
+  }
+  .beat-grid{position:relative}
+  .staff-svg{width:100%;height:auto;display:block}
+  .staff-line{stroke:#191919;stroke-width:1.6}
+  .bar-line{stroke:#191919;stroke-width:1.4}
+  .bar-line-thick{stroke:#191919;stroke-width:4}
+  .ts-num{font-family:"Times New Roman", Times, serif;font-weight:700;font-size:34px;fill:#141414;text-anchor:middle}
+  .beat-tick{stroke:#d8d0ba;stroke-width:1}
+  .beat-num-svg{font-family:"Be Vietnam Pro",sans-serif;font-size:12.5px;font-weight:700;fill:#9a917c;text-anchor:middle}
+  .beat-num-svg.on{fill:#0e7c6b;font-size:15px;font-weight:800}
+  /* Một nốt nhạc (SVG group) */
+  .note-g .notehead{fill:#141414;stroke:#141414;stroke-width:1.2}
+  .note-g.hollow .notehead{fill:#fffdf4;stroke:#141414;stroke-width:2.2}
+  .note-g .stem{stroke:#141414;stroke-width:2.1}
+  .note-g .beam{fill:#141414}
+  .note-g .flag{fill:#141414}
+  .note-g .dot{fill:#141414}
+  .note-g .rest-glyph{fill:#141414;text-anchor:middle;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Music",serif}
+  .note-g{transition:filter .12s}
+  .note-g.active .notehead{fill:var(--amber);stroke:#b97e04}
+  .note-g.active.hollow .notehead{fill:#ffe9b0;stroke:#b97e04}
+  .note-g.active .stem{stroke:#b97e04}
+  .note-g.active .beam,.note-g.active .flag,.note-g.active .dot{fill:#b97e04}
+  .note-g.active .rest-glyph{fill:#b97e04}
+  .note-g.active{filter:drop-shadow(0 3px 7px rgba(242,160,7,.65))}
+  .note-g.hit-perfect .notehead{fill:var(--green);stroke:var(--green)}
+  .note-g.hit-perfect.hollow .notehead{fill:#cdeeda;stroke:var(--green)}
+  .note-g.hit-perfect .stem{stroke:var(--green)}
+  .note-g.hit-perfect .beam,.note-g.hit-perfect .flag,.note-g.hit-perfect .dot{fill:var(--green)}
+  .note-g.hit-good .notehead{fill:#7fb800;stroke:#7fb800}
+  .note-g.hit-good.hollow .notehead{fill:#eef6cf;stroke:#7fb800}
+  .note-g.hit-good .stem{stroke:#7fb800}
+  .note-g.hit-good .beam,.note-g.hit-good .flag,.note-g.hit-good .dot{fill:#7fb800}
+  .note-g.hit-miss .notehead{fill:var(--red);stroke:var(--red);opacity:.92}
+  .note-g.hit-miss.hollow .notehead{fill:#fbd9d4;stroke:var(--red)}
+  .note-g.hit-miss .stem{stroke:var(--red)}
+  .note-g.hit-miss .beam,.note-g.hit-miss .flag,.note-g.hit-miss .dot{fill:var(--red)}
+  .note-g.hit-miss .rest-glyph{fill:var(--red)}
+  .note-g.tapped{animation:pop .18s ease;transform-box:fill-box;transform-origin:center}
+  @keyframes pop{50%{transform:scale(1.14)}}
+  .playhead-svg{stroke:var(--coral);stroke-width:3;opacity:0;filter:drop-shadow(0 0 3px rgba(233,79,55,.45))}
+  .playhead-svg.show{opacity:1}
+  .playhead{display:none}
+  .countdown{
+    position:absolute;inset:0;display:none;place-items:center;background:rgba(10,20,16,.38);backdrop-filter:blur(2px);z-index:5;border-radius:16px;
+  }
+  .countdown.show{display:grid}
+  .countdown span{font-family:"Baloo 2",sans-serif;font-size:84px;font-weight:800;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .phase{
+    margin-top:12px;text-align:center;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
+  }
+  .phase .big{font-family:"Baloo 2",sans-serif;font-size:clamp(20px,4vw,26px);font-weight:800}
+  .phase .small{color:var(--muted);font-size:13.5px}
+  .phase .big.good{color:var(--green)} .phase .big.bad{color:var(--red)} .phase .big.gold{color:var(--amber)}
+
+  /* Tap pad */
+  .tapzone{padding:8px 16px 16px}
+  #tapPad{
+    width:100%;height:148px;border-radius:20px;border:0;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    background:linear-gradient(180deg,#f2604a,var(--coral) 55%,var(--coral-dark));
+    color:#fff;box-shadow:0 14px 28px rgba(233,79,55,.32), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -6px 0 rgba(0,0,0,.14);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden;
+  }
+  #tapPad:active,#tapPad.pressed{transform:scale(.985);filter:brightness(1.06)}
+  #tapPad:disabled{filter:grayscale(.35) brightness(.92);cursor:not-allowed;box-shadow:none}
+  #tapPad .drum{font-size:42px;line-height:1}
+  #tapPad .tap-title{font-family:"Baloo 2",sans-serif;font-size:28px;font-weight:800;letter-spacing:.02em}
+  #tapPad .tap-sub{font-size:13px;opacity:.92;font-weight:600}
+  .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .45s ease-out forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(1);opacity:0}}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;padding:0 16px 16px}
+  .btn{
+    border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+    padding:12px 16px;font-weight:800;cursor:pointer;font-size:15px;flex:1;min-width:140px;
+  }
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-dark)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.metro-on{background:var(--amber);border-color:var(--amber);color:#231a00}
+
+  /* Result */
+  .result{display:none;margin:0 16px 16px;border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:16px}
+  .result.show{display:block}
+  .result .stars{font-size:38px;letter-spacing:6px;color:var(--line);text-align:center;line-height:1}
+  .result .stars .on{color:var(--amber)}
+  .result h2{margin:8px 0 4px;text-align:center;font-family:"Baloo 2",sans-serif;font-size:24px}
+  .result p{text-align:center;color:var(--muted);margin:0;font-size:14px;line-height:1.6}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .result-grid div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .result-grid b{display:block;font-size:20px;font-family:"Baloo 2",sans-serif}
+  .result-grid span{font-size:12px;color:var(--muted);font-weight:700}
+  .detail{margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--muted);text-align:center}
+  .detail b{color:var(--ink)}
+
+  /* Lower sections */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .mini h3{margin:0 0 10px;font-size:16px;font-family:"Baloo 2",sans-serif}
+  .mini ol,.mini ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.75}
+  .mini li b{color:var(--ink)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .legend div{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .legend .s{font-size:26px;width:34px;text-align:center}
+  .legend .t{font-size:13px;line-height:1.35}.legend .t b{display:block;font-size:13.5px}
+  .legend .t span{color:var(--muted);font-size:12px}
+  .hint{margin-top:12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:0 8px}
+  kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800;color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar" aria-label="Điểm số">
+    <div class="stat"><div class="label">Điểm vòng này</div><div class="value" id="statScore">0</div></div>
+    <div class="stat"><div class="label">Đúng liên tiếp</div><div class="value" id="statCombo">0 <small>lần</small></div></div>
+    <div class="stat"><div class="label">Tổng sao</div><div class="value stars-mini" id="statStars">☆☆☆</div></div>
+    <div class="stat"><div class="label">Vòng đã chơi</div><div class="value" id="statRounds">0</div></div>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h1>🥁 Gõ theo tiết tấu trên màn hình</h1>
+        <p>Nghe mẫu trước, nhìn các nốt nhạc trên khuông — viết đúng như bản nhạc thật — rồi gõ vào nút trống thật to đúng lúc nốt sáng lên. Gõ càng đúng nhịp, điểm càng cao!</p>
+      </div>
+      <span class="badge" id="levelBadge">Cấp độ: Dễ</span>
+    </div>
+
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="Chọn cấp độ">
+        <button class="active" data-level="easy">🌱 Dễ</button>
+        <button data-level="med">🎵 Trung bình</button>
+        <button data-level="hard">🔥 Khó</button>
+      </div>
+
+      <div class="row">
+        <div class="pattern-nav">
+          <button class="icon-btn" id="prevPattern" aria-label="Mẫu trước">‹</button>
+          <button class="icon-btn" id="nextPattern" aria-label="Mẫu tiếp theo">›</button>
+          <button class="icon-btn" id="shufflePattern" aria-label="Chọn mẫu ngẫu nhiên" title="Ngẫu nhiên">🎲</button>
+        </div>
+        <div class="grow">
+          <div class="pattern-name" id="patternName">Mẫu 1</div>
+          <div class="pattern-sub" id="patternSub">Nhịp 4/4 • Chỉ có nốt đen</div>
+        </div>
+      </div>
+
+      <div class="tempo">
+        <div class="bpm"><span id="bpmVal">72</span> <small>BPM • tốc độ</small></div>
+        <input type="range" id="bpmRange" min="50" max="132" value="72" step="2" aria-label="Chỉnh tốc độ BPM">
+        <button class="btn" id="metroBtn" style="flex:0 0 auto;min-width:0;padding:10px 14px">⏱️ Máy gõ nhịp: Tắt</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="staff-box" id="staffBox">
+        <div class="beat-grid" id="beatGrid">
+          <div class="playhead" id="playhead"></div>
+        </div>
+        <div class="countdown" id="countdown"><span id="countNum">4</span></div>
+      </div>
+      <div class="phase" aria-live="polite">
+        <div class="big" id="phaseTitle">Sẵn sàng chưa?</div>
+        <div class="small" id="phaseSub">Cứ gõ thử vào nút trống bên dưới để nghe tiếng và tập tay trước — không cần bấm Bắt đầu. Khi sẵn sàng, bấm “Nghe mẫu” hoặc “Bắt đầu gõ”.</div>
+      </div>
+    </div>
+
+    <div class="tapzone">
+      <button id="tapPad">
+        <span class="drum">🥁</span>
+        <span class="tap-title">GÕ VÀO ĐÂY!</span>
+        <span class="tap-sub">Gõ thử thoải mái để nghe tiếng trống, kể cả khi chưa bắt đầu — hoặc bấm phím Cách (Space)</span>
+      </button>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="demoBtn">▶ Nghe mẫu</button>
+      <button class="btn primary" id="startBtn">● Bắt đầu gõ</button>
+      <button class="btn" id="againBtn" style="display:none">↻ Chơi lại mẫu này</button>
+      <button class="btn primary" id="nextRoundBtn" style="display:none">Mẫu tiếp theo →</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div class="stars" id="resultStars"><span>★</span><span>★</span><span>★</span></div>
+      <h2 id="resultTitle">Rất tốt!</h2>
+      <p id="resultText"></p>
+      <div class="result-grid">
+        <div><b id="rPerfect">0</b><span>⭐ Hoàn hảo</span></div>
+        <div><b id="rGood">0</b><span>👍 Khá đúng</span></div>
+        <div><b id="rMiss">0</b><span>❌ Trượt / sai</span></div>
+      </div>
+      <div class="detail" id="resultDetail"></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <div class="mini">
+      <h3>📖 Cách chơi (cho học sinh)</h3>
+      <ol>
+        <li><b>Chọn cấp độ</b> và một mẫu tiết tấu ở phía trên.</li>
+        <li><b>Gõ thử tự do:</b> chưa cần bấm Bắt đầu — cứ chạm vào nút trống (hoặc phím Space) là nghe tiếng ngay, tập tay cho quen trước. Gõ thử không tính điểm.</li>
+        <li>Bấm <b>Nghe mẫu</b>: nghe tiếng gõ và nhìn từng nốt trên khuông sáng lên theo nhịp — móc đơn đi theo cặp có vạch nối, nốt trắng thì đầu nốt rỗng.</li>
+        <li>Bấm <b>Bắt đầu gõ</b>: đếm ngược 4 phách, sau đó <b>gõ vào nút trống</b> đúng lúc từng nốt sáng.</li>
+        <li><b>Nốt xanh lá</b> = hoàn hảo, <b>xanh nhạt</b> = khá đúng, <b>đỏ</b> = bị trượt. Gõ thừa cũng bị trừ điểm.</li>
+        <li>Chậm quá khó? Kéo <b>tốc độ BPM xuống thấp</b> rồi tăng dần lên.</li>
+      </ol>
+    </div>
+    <div class="mini">
+      <h3>🎼 Đọc các nốt trên khuông</h3>
+      <div class="legend">
+        <div><span class="s">♩</span><span class="t"><b>Nốt đen</b><span>Dài 1 phách</span></span></div>
+        <div><span class="s">𝅗𝅥</span><span class="t"><b>Nốt trắng</b><span>Dài 2 phách</span></span></div>
+        <div><span class="s">♪</span><span class="t"><b>Móc đơn</b><span>Dài ½ phách — 2 móc = 1 đen</span></span></div>
+        <div><span class="s">♬</span><span class="t"><b>Móc kép</b><span>Dài ¼ phách — 4 móc = 1 đen</span></span></div>
+        <div><span class="s">♩.</span><span class="t"><b>Đen chấm dôi</b><span>Dài 1½ phách</span></span></div>
+        <div><span class="s">𝄽</span><span class="t"><b>Dấu lặng</b><span>Nghỉ — không gõ</span></span></div>
+      </div>
+      <p style="margin:12px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6">💡 <b style="color:var(--ink)">Mẹo cho thầy cô:</b> cho cả lớp vỗ tay theo máy gõ nhịp trước, rồi mới cho từng bạn gõ trên máy. Nốt càng dài thì giữ nhịp càng lâu — nhưng chỉ gõ <b style="color:var(--ink)">một lần</b> ở đầu nốt. Hai móc đơn nối nhau bằng vạch ngang là hai lần gõ nhanh trong một phách.</p>
+    </div>
+  </div>
+
+  <p class="hint">Trên điện thoại: đặt máy ngang sẽ nhìn khuông nhạc rộng hơn. Trên máy tính: dùng phím <kbd>Space</kbd> để gõ thường chính xác hơn chạm chuột.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Patterns ----------
+  // item: [durationInBeats, type]  type: 'n' = note, 'r' = rest
+  function P(title, sub, items){ return {title:title, sub:sub, items:items}; }
+  var PATTERNS = {
+    easy: [
+      P("Bốn nốt đen đều nhau", "Nhịp 4/4 • Chỉ có nốt đen", [[1,'n'],[1,'n'],[1,'n'],[1,'n']]),
+      P("Trắng – đen – đen", "Nhịp 4/4 • Nốt trắng giữ 2 phách", [[2,'n'],[1,'n'],[1,'n']]),
+      P("Nghỉ một phách", "Nhịp 4/4 • Có dấu lặng đen", [[1,'n'],[1,'r'],[1,'n'],[1,'n']]),
+      P("Đen – đen – trắng", "Nhịp 4/4 • Kết thúc bằng nốt trắng", [[1,'n'],[1,'n'],[2,'n']]),
+      P("Bắt đầu bằng lặng", "Nhịp 4/4 • Phách đầu tiên nghỉ", [[1,'r'],[1,'n'],[1,'n'],[1,'n']]),
+      P("Trắng – trắng", "Nhịp 4/4 • Chỉ 2 lần gõ, giữ nhịp lâu", [[2,'n'],[2,'n']])
+    ],
+    med: [
+      P("Móc đơn mở đầu", "Nhịp 4/4 • Móc đơn + nốt đen", [[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n'],[1,'n']]),
+      P("Móc đơn ở phách 2", "Nhịp 4/4 • Móc đơn + nốt đen", [[1,'n'],[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n']]),
+      P("Hai cặp móc đơn", "Nhịp 4/4 • Móc đơn + nốt trắng", [[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[2,'n']]),
+      P("Móc đơn cuối ô nhịp", "Nhịp 4/4 • Móc đơn + nốt đen", [[1,'n'],[1,'n'],[0.5,'n'],[0.5,'n'],[1,'n']]),
+      P("Lặng rồi móc đơn", "Nhịp 4/4 • Lặng đen + móc đơn", [[1,'r'],[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n']]),
+      P("Chấm dôi ngân nga", "Nhịp 4/4 • Đen chấm dôi + móc đơn", [[1.5,'n'],[0.5,'n'],[1,'n'],[1,'n']])
+    ],
+    hard: [
+      P("Bốn móc kép liên tiếp", "Nhịp 4/4 • Móc kép rất nhanh ở phách 1", [[0.25,'n'],[0.25,'n'],[0.25,'n'],[0.25,'n'],[1,'n'],[1,'n'],[1,'n']]),
+      P("Đảo phách (syncopation)", "Nhịp 4/4 • Gõ lệch phách — rất dễ nhầm!", [[0.5,'n'],[1,'n'],[0.5,'n'],[1,'n'],[1,'n']]),
+      P("Hai ô nhịp liên tiếp", "Nhịp 4/4 • Dài 8 phách, có móc đơn", [[1,'n'],[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n'],[1,'n'],[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n']]),
+      P("Chấm dôi + trắng", "Nhịp 4/4 • Đen chấm dôi, móc đơn, nốt trắng", [[1.5,'n'],[0.5,'n'],[2,'n']]),
+      P("Móc kép và lặng", "Nhịp 4/4 • Móc kép + lặng đơn + nốt đen", [[0.25,'n'],[0.25,'n'],[0.5,'r'],[1,'n'],[0.5,'n'],[0.5,'n'],[1,'n']]),
+      P("Chạy móc đơn 8 phách", "Nhịp 4/4 • Tám móc đơn đều nhau — gõ thật đều tay!", [[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[0.5,'n'],[1,'n'],[1,'n'],[1,'n'],[1,'n']])
+    ]
+  };
+  var LEVEL_LABEL = { easy:"Dễ", med:"Trung bình", hard:"Khó" };
+  var LEVEL_BPM = { easy:72, med:88, hard:100 };
+
+  function noteInfo(dur, type){
+    if(type==='r'){
+      if(dur===1) return {sym:"𝄽", name:"Lặng đen"};
+      if(dur===0.5) return {sym:"𝄾", name:"Lặng đơn"};
+      return {sym:"𝄽", name:"Lặng"};
+    }
+    if(dur===2) return {sym:"𝅗𝅥", name:"Trắng • 2 phách"};
+    if(dur===1.5) return {sym:"♩.", name:"Đen chấm dôi"};
+    if(dur===1) return {sym:"♩", name:"Đen • 1 phách"};
+    if(dur===0.5) return {sym:"♪", name:"Móc đơn • ½"};
+    if(dur===0.25) return {sym:"♬", name:"Móc kép • ¼"};
+    return {sym:"♩", name:dur+" phách"};
+  }
+
+  // Build expanded notes with start times
+  function expand(pattern){
+    var t=0, out=[];
+    pattern.items.forEach(function(it){
+      out.push({start:t, dur:it[0], type:it[1]});
+      t+=it[0];
+    });
+    return {notes:out, total:t};
+  }
+
+  // ---------- State ----------
+  var state = {
+    level:'easy', idx:0, bpm:72,
+    mode:'idle', // idle | demo | count | play | done
+    score:0, combo:0, bestCombo:0, totalStars:0, rounds:0,
+    taps:[], raf:null, startAt:0, metroTimer:null, metroOn:false, metroNextBeat:0
+  };
+
+  // ---------- DOM ----------
+  function $(id){ return document.getElementById(id); }
+  var beatGrid=$('beatGrid'), playhead=$('playhead'), staffBox=$('staffBox');
+  var phaseTitle=$('phaseTitle'), phaseSub=$('phaseSub');
+  var tapPad=$('tapPad'), demoBtn=$('demoBtn'), startBtn=$('startBtn');
+  var againBtn=$('againBtn'), nextRoundBtn=$('nextRoundBtn'), resultBox=$('resultBox');
+  var countdown=$('countdown'), countNum=$('countNum');
+
+  function currentPattern(){ return PATTERNS[state.level][state.idx]; }
+  function currentExpanded(){ return expand(currentPattern()); }
+
+  // ---------- Audio ----------
+  var AC=null;
+  function audio(){
+    if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    if(AC && AC.state==='suspended'){ AC.resume(); }
+    return AC;
+  }
+  function blip(freq, dur, type, gain, when){
+    var ac=audio(); if(!ac) return;
+    var t0 = when || ac.currentTime;
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain||0.15, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }
+  function noiseBurst(dur, gain, when, freq){
+    var ac=audio(); if(!ac) return;
+    var t0=when||ac.currentTime;
+    var len=Math.max(1, Math.floor(ac.sampleRate*dur));
+    var buf=ac.createBuffer(1,len,ac.sampleRate);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*(1-i/len); }
+    var src=ac.createBufferSource(); src.buffer=buf;
+    var f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||1800; f.Q.value=0.9;
+    var g=ac.createGain(); g.gain.value=gain||0.4;
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(t0);
+  }
+  function tickSound(accent){ blip(accent?1560:980, 0.06, 'square', accent?0.16:0.10); }
+  function noteSound(){ noiseBurst(0.09, 0.5, null, 1400); blip(660,0.09,'triangle',0.18); }
+  function tapSound(){ noiseBurst(0.07, 0.55, null, 900); blip(220,0.08,'triangle',0.22); }
+  function jingle(good){
+    var ac=audio(); if(!ac) return;
+    var notes = good ? [523,659,784,1047] : [392,330,262];
+    notes.forEach(function(f,i){ blip(f,0.22,'triangle',0.16, ac.currentTime + i*0.13); });
+  }
+  function vibrate(ms){ if(navigator.vibrate){ try{navigator.vibrate(ms);}catch(e){} } }
+
+  // ---------- Render pattern — khuông nhạc thật (SVG) như bản nhạc mẫu ----------
+  var SVGNS='http://www.w3.org/2000/svg';
+  var STAFF={ w:800, h:138, y:74, left:68, right:776, stemTop:26, stemX:8.5 };
+  var noteEls=[], beatNumEls=[], playheadSvg=null;
+  function svgEl(tag, attrs, parent){
+    var e=document.createElementNS(SVGNS,tag);
+    for(var k in attrs){ e.setAttribute(k, attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function staffX(start, total){ return STAFF.left + (start/total)*(STAFF.right-STAFF.left); }
+  function noteCX(n, total){ return staffX(n.start, total) + (n.dur/total)*(STAFF.right-STAFF.left)/2; }
+
+  // Nhóm các móc đơn / móc kép liên tiếp trong cùng 1 phách để nối vạch (beam) như bản nhạc thật
+  function beamGroups(notes){
+    var groups={}, i=0;
+    while(i<notes.length){
+      var n=notes[i];
+      if(n.type==='n' && n.dur<1){
+        var beat=Math.floor(n.start+0.0001), grp=[i], j=i+1, expect=n.start+n.dur;
+        while(j<notes.length){
+          var m=notes[j];
+          if(m.type==='n' && m.dur<1 && Math.floor(m.start+0.0001)===beat && Math.abs(m.start-expect)<0.001){
+            grp.push(j); expect=m.start+m.dur; j++;
+          } else break;
+        }
+        if(grp.length>=2){ grp.forEach(function(idx,k){ groups[idx]={group:grp, pos:k}; }); i=j; continue; }
+      }
+      i++;
+    }
+    return groups;
+  }
+
+  function renderPattern(){
+    beatGrid.innerHTML='';
+    noteEls=[]; beatNumEls=[]; playheadSvg=null;
+    var exp=currentExpanded(), total=exp.total;
+    var svg=svgEl('svg',{ 'class':'staff-svg', viewBox:'0 0 '+STAFF.w+' '+STAFF.h, role:'img',
+      'aria-label':'Khuông nhạc nhịp 4/4: '+currentPattern().title }, beatGrid);
+    var Y=STAFF.y;
+
+    // Vạch nhịp dọc mờ cho từng phách + số phách ở dưới khuông
+    for(var b=0;b<total;b++){
+      var bx=staffX(b,total);
+      svgEl('line',{ 'class':'beat-tick', x1:bx, y1:Y+14, x2:bx, y2:Y+22 }, svg);
+      var num=svgEl('text',{ 'class':'beat-num-svg', x:staffX(b+0.5,total), y:STAFF.h-6 }, svg);
+      num.textContent=(b%4)+1;
+      beatNumEls.push(num);
+    }
+    // Dòng kẻ khuông — một dòng duy nhất như mẫu
+    svgEl('line',{ 'class':'staff-line', x1:12, y1:Y, x2:790, y2:Y }, svg);
+    // Vạch mở đầu (đôi) + số chỉ nhịp 4/4
+    svgEl('line',{ 'class':'bar-line', x1:16, y1:Y-20, x2:16, y2:Y+20 }, svg);
+    svgEl('line',{ 'class':'bar-line-thick', x1:22, y1:Y-20, x2:22, y2:Y+20 }, svg);
+    var ts1=svgEl('text',{ 'class':'ts-num', x:46, y:Y-3 }, svg); ts1.textContent='4';
+    var ts2=svgEl('text',{ 'class':'ts-num', x:46, y:Y+31 }, svg); ts2.textContent='4';
+    // Vạch nhịp sau mỗi 4 phách + vạch kết (đôi) ở cuối
+    for(var mb=4; mb<total; mb+=4){
+      var mx=staffX(mb,total);
+      svgEl('line',{ 'class':'bar-line', x1:mx, y1:Y-15, x2:mx, y2:Y+15 }, svg);
+    }
+    var fx=staffX(total,total);
+    svgEl('line',{ 'class':'bar-line', x1:fx-6, y1:Y-15, x2:fx-6, y2:Y+15 }, svg);
+    svgEl('line',{ 'class':'bar-line-thick', x1:fx, y1:Y-15, x2:fx, y2:Y+15 }, svg);
+
+    // Đường chạy (playhead) — vẽ trong SVG để luôn khớp vị trí nốt
+    playheadSvg=svgEl('line',{ 'class':'playhead-svg', x1:STAFF.left, y1:12, x2:STAFF.left, y2:Y+26 }, svg);
+
+    // Các nốt nhạc
+    var beams=beamGroups(exp.notes);
+    var cxs=exp.notes.map(function(n){ return noteCX(n,total); });
+    exp.notes.forEach(function(n,i){
+      var cx=cxs[i];
+      var g=svgEl('g',{ 'class':'note-g'+(n.type==='r'?' rest':'')+(n.dur===2?' hollow':'') }, svg);
+      if(n.type==='r'){
+        var glyph=svgEl('text',{ 'class':'rest-glyph', x:cx, y:Y+15, 'font-size': n.dur===0.5?40:48 }, g);
+        glyph.textContent = n.dur===0.5 ? '𝄾' : '𝄽';
+        noteEls.push(g);
+        return;
+      }
+      var sx=cx+STAFF.stemX;
+      // Vạch nối (beam) cho đoạn từ nốt này sang nốt kế trong nhóm
+      var bg=beams[i];
+      if(bg && bg.pos<bg.group.length-1){
+        var nx=cxs[bg.group[bg.pos+1]]+STAFF.stemX;
+        svgEl('rect',{ 'class':'beam', x:sx-1, y:STAFF.stemTop, width:(nx-sx)+2, height:6 }, g);
+        if(n.dur<=0.25) svgEl('rect',{ 'class':'beam', x:sx-1, y:STAFF.stemTop+10, width:(nx-sx)+2, height:6 }, g);
+      }
+      // Đuôi nốt hướng lên
+      svgEl('line',{ 'class':'stem', x1:sx, y1:Y-3, x2:sx, y2:STAFF.stemTop+(bg?3:0) }, g);
+      // Móc (flag) cho móc đơn / móc kép đứng một mình
+      if(!bg && n.dur===0.5){
+        svgEl('path',{ 'class':'flag', d:'M '+sx+' '+STAFF.stemTop+' c 11 2 15 8 13 20 c -1 -8 -5 -12 -13 -14 z' }, g);
+      }
+      if(!bg && n.dur===0.25){
+        svgEl('path',{ 'class':'flag', d:'M '+sx+' '+STAFF.stemTop+' c 11 2 15 8 13 19 c -1 -7 -5 -11 -13 -13 z' }, g);
+        svgEl('path',{ 'class':'flag', d:'M '+sx+' '+(STAFF.stemTop+13)+' c 11 2 15 8 13 19 c -1 -7 -5 -11 -13 -13 z' }, g);
+      }
+      // Đầu nốt: bầu dục nghiêng, đen = đặc, trắng = rỗng
+      svgEl('ellipse',{ 'class':'notehead', cx:cx, cy:Y, rx:10, ry:7,
+        transform:'rotate(-18 '+cx+' '+Y+')' }, g);
+      // Chấm dôi
+      if(n.dur===1.5) svgEl('circle',{ 'class':'dot', cx:cx+19, cy:Y-6, r:3.2 }, g);
+      noteEls.push(g);
+    });
+
+    var p=currentPattern();
+    $('patternName').textContent = p.title + '  •  Mẫu '+(state.idx+1)+'/'+PATTERNS[state.level].length;
+    $('patternSub').textContent = p.sub + '  •  ' + exp.notes.filter(function(n){return n.type==='n';}).length + ' lần gõ • dài ' + total + ' phách';
+    var badge=$('levelBadge');
+    badge.textContent='Cấp độ: '+LEVEL_LABEL[state.level];
+    badge.className='badge'+(state.level==='hard'?' hard':state.level==='med'?' med':'');
+  }
+
+  function setPhase(title, sub, cls){
+    phaseTitle.textContent=title; phaseTitle.className='big'+(cls?' '+cls:'');
+    phaseSub.textContent=sub||'';
+  }
+  function clearNoteStates(){
+    noteEls.forEach(function(e){ e.classList.remove('active','hit-perfect','hit-good','hit-miss','tapped'); });
+    beatNumEls.forEach(function(e){ e.classList.remove('on'); });
+    if(playheadSvg) playheadSvg.classList.remove('show');
+    if(playhead) playhead.classList.remove('show');
+  }
+
+  // ---------- Playback engine ----------
+  function beatDur(){ return 60/state.bpm; }
+
+  function runTimeline(opts){
+    // opts: {countIn:boolean, record:boolean, demo:boolean, onDone:fn}
+    cancelTimeline();
+    var exp=currentExpanded(), total=exp.total, bd=beatDur();
+    var countBeats = opts.countIn ? 4 : 0;
+    var totalDur = (countBeats + total)*bd + bd*0.6;
+    var startAt = performance.now();
+    state.startAt=startAt;
+    var lastBeat=-1, lastCount=-1, playedNotes={}, tickedBeats={};
+    if(playheadSvg) playheadSvg.classList.add('show');
+
+    function frame(now){
+      var elapsed=(now-startAt)/1000;
+      var musicElapsed = elapsed - countBeats*bd;
+
+      // Countdown display
+      if(countBeats>0 && musicElapsed<0){
+        var c = Math.ceil(-musicElapsed/bd); // 4..1
+        if(c!==lastCount){ lastCount=c; countdown.classList.add('show'); countNum.textContent=c; tickSound(c===4); vibrate(10); }
+      } else {
+        countdown.classList.remove('show');
+      }
+
+      if(musicElapsed>=0){
+        // metronome ticks per beat
+        var beatIdx=Math.floor(musicElapsed/bd);
+        if(beatIdx!==lastBeat && beatIdx<total){
+          lastBeat=beatIdx;
+          if(!tickedBeats[beatIdx]){ tickedBeats[beatIdx]=true; tickSound(beatIdx%4===0); }
+          beatNumEls.forEach(function(e,i){ e.classList.toggle('on', i===beatIdx); });
+        }
+        // playhead — chạy dọc khuông, khớp vị trí nốt trong SVG
+        var frac=Math.min(1, musicElapsed/(total*bd));
+        if(playheadSvg){
+          var px=STAFF.left + frac*(STAFF.right-STAFF.left);
+          playheadSvg.setAttribute('x1',px); playheadSvg.setAttribute('x2',px);
+        }
+        // note activation + demo sounds
+        exp.notes.forEach(function(n,i){
+          var ns=n.start*bd, ne=(n.start+n.dur)*bd;
+          var active = musicElapsed>=ns && musicElapsed<ne;
+          if(noteEls[i]) noteEls[i].classList.toggle('active', active && n.type==='n' || (active && opts.demo));
+          if(opts.demo && n.type==='n' && musicElapsed>=ns && !playedNotes[i]){ playedNotes[i]=true; noteSound(); }
+        });
+      }
+      if(elapsed<totalDur){
+        state.raf=requestAnimationFrame(frame);
+      } else {
+        state.raf=null;
+        if(playheadSvg) playheadSvg.classList.remove('show');
+        beatNumEls.forEach(function(e){ e.classList.remove('on'); });
+        if(opts.onDone) opts.onDone();
+      }
+    }
+    state.raf=requestAnimationFrame(frame);
+  }
+  function cancelTimeline(){
+    if(state.raf){ cancelAnimationFrame(state.raf); state.raf=null; }
+    countdown.classList.remove('show');
+  }
+
+  // ---------- Game flow ----------
+  function setControlsBusy(busy){
+    demoBtn.disabled=busy; startBtn.disabled=busy;
+    $('prevPattern').disabled=busy; $('nextPattern').disabled=busy; $('shufflePattern').disabled=busy;
+    document.querySelectorAll('.seg button').forEach(function(b){ b.disabled=busy; });
+  }
+
+  function playDemo(){
+    if(state.mode==='demo'||state.mode==='play'||state.mode==='count') return;
+    audio();
+    stopMetronome();
+    resultBox.classList.remove('show'); againBtn.style.display='none'; nextRoundBtn.style.display='none';
+    clearNoteStates();
+    state.mode='demo'; setControlsBusy(true);
+    setPhase('👂 Nghe mẫu…','Nhìn từng nốt trên khuông sáng lên và nghe tiếng gõ. Nhớ vị trí các lần gõ nhé!');
+    runTimeline({countIn:false, demo:true, onDone:function(){
+      state.mode='idle'; setControlsBusy(false);
+      noteEls.forEach(function(e){ e.classList.remove('active'); });
+      setPhase('Đến lượt bạn!','Bấm “Bắt đầu gõ”, đếm ngược 4 phách rồi gõ theo đúng mẫu vừa nghe.');
+    }});
+  }
+
+  function startPlay(){
+    if(state.mode==='play'||state.mode==='demo'||state.mode==='count') return;
+    audio();
+    stopMetronome();
+    resultBox.classList.remove('show'); againBtn.style.display='none'; nextRoundBtn.style.display='none';
+    clearNoteStates();
+    state.taps=[]; state.mode='count'; setControlsBusy(true);
+    setPhase('Chuẩn bị…','Đếm ngược 4 phách theo số trên màn hình. Sau đó bắt đầu gõ!');
+    runTimeline({countIn:true, demo:false, onDone:finishRound});
+    // Enable tapping once music starts: poll via interval aligned to count-in
+    var bd=beatDur();
+    setTimeout(function(){
+      if(state.mode==='count'){ state.mode='play'; setPhase('🎵 GÕ ĐI!','Gõ vào nút trống đúng lúc nốt trên khuông sáng lên. Dấu lặng thì không gõ!'); }
+    }, 4*bd*1000);
+  }
+
+  function finishRound(){
+    state.mode='done'; setControlsBusy(false);
+    var exp=currentExpanded(), bd=beatDur();
+    var expected=exp.notes.filter(function(n){return n.type==='n';});
+    var used={}, perfect=0, good=0, miss=0, details=[];
+    // Map each expected note to closest unused tap (taps stored as music-time seconds)
+    var noteResults = {}; // index in exp.notes -> result
+    exp.notes.forEach(function(n, idx){
+      if(n.type!=='n') return;
+      var target=n.start*bd, best=-1, bestDiff=1e9;
+      state.taps.forEach(function(t, ti){
+        if(used[ti]) return;
+        var d=Math.abs(t-target);
+        if(d<bestDiff){ bestDiff=d; best=ti; }
+      });
+      var res;
+      if(best>=0 && bestDiff <= bd*0.18){ res='perfect'; perfect++; used[best]=true; }
+      else if(best>=0 && bestDiff <= bd*0.38){ res='good'; good++; used[best]=true; }
+      else { res='miss'; miss++; }
+      noteResults[idx]=res;
+      if(noteEls[idx]){
+        noteEls[idx].classList.remove('active');
+        noteEls[idx].classList.add(res==='perfect'?'hit-perfect':res==='good'?'hit-good':'hit-miss');
+      }
+      details.push({res:res, diff: best>=0? (state.taps[best]-target):null, start:n.start});
+    });
+    var extra = state.taps.length - Object.keys(used).length;
+    if(extra<0) extra=0;
+    var totalNotes=expected.length;
+    var acc = totalNotes? ((perfect + good*0.6)/totalNotes)*100 : 0;
+    acc = Math.max(0, acc - extra*4);
+    var score = Math.round(perfect*100 + good*60 - extra*15);
+    if(score<0) score=0;
+    var stars = acc>=88?3 : acc>=65?2 : acc>=40?1 : 0;
+
+    state.score=score; state.rounds++;
+    // combo: consecutive perfect/good in this round counts toward streak if no miss
+    if(miss===0 && extra===0){ state.combo++; } else { state.combo=0; }
+    state.totalStars+=stars;
+
+    $('statScore').textContent=score;
+    $('statCombo').innerHTML=state.combo+' <small>lần</small>';
+    $('statStars').textContent = '★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
+    $('statRounds').textContent=state.rounds;
+
+    $('rPerfect').textContent=perfect; $('rGood').textContent=good; $('rMiss').textContent=miss+extra;
+    var starEls=$('resultStars').children;
+    for(var i=0;i<3;i++){ starEls[i].className = i<stars?'on':''; }
+    var title, text;
+    if(stars===3){ title='🏆 Xuất sắc! Gõ như nhạc công!'; text='Bạn gõ đúng gần như tất cả các nốt, rất đúng nhịp. Thử tăng tốc độ BPM hoặc lên cấp độ khó hơn xem!'; }
+    else if(stars===2){ title='🎉 Rất tốt!'; text='Đa số nốt đã đúng nhịp. Nghe mẫu lại một lần và chú ý những nốt màu đỏ trên khuông nhé.'; }
+    else if(stars===1){ title='💪 Khá rồi, cố thêm chút nữa!'; text='Bạn đã nắm được một phần tiết tấu. Hãy kéo BPM chậm lại và nghe mẫu trước khi gõ.'; }
+    else { title='🌱 Đừng nản — thử lại nào!'; text='Tiết tấu này hơi khó. Nghe mẫu 2–3 lần, vỗ tay theo trước, rồi mới gõ trên nút trống.'; }
+    $('resultTitle').textContent=title;
+    $('resultText').textContent=text+' Độ chính xác: '+Math.round(acc)+'%.';
+    var earlyLate = details.filter(function(d){return d.diff!==null && d.res!=='miss';});
+    var avgDiff = earlyLate.length? earlyLate.reduce(function(s,d){return s+d.diff;},0)/earlyLate.length : 0;
+    var hint='';
+    if(extra>0) hint+=' Bạn gõ thừa <b>'+extra+' lần</b> (có thể đã gõ vào dấu lặng).';
+    if(miss>0) hint+=' Có <b>'+miss+' nốt</b> bị trượt.';
+    if(earlyLate.length>=2){
+      if(avgDiff>0.06) hint+=' Xu hướng: bạn thường gõ <b>hơi chậm</b> so với nhịp — hãy gõ sớm hơn một chút.';
+      else if(avgDiff<-0.06) hint+=' Xu hướng: bạn thường gõ <b>hơi nhanh</b> — hãy chờ nốt sáng hẳn rồi gõ.';
+      else hint+=' Thời điểm gõ của bạn rất ổn định quanh nhịp.';
+    }
+    $('resultDetail').innerHTML = hint || 'Làm lại mẫu này để ghi nhớ, hoặc sang mẫu tiếp theo.';
+    resultBox.classList.add('show');
+    againBtn.style.display=''; nextRoundBtn.style.display='';
+    setPhase(stars>=2?'Hoàn thành! 🎉':'Hoàn thành vòng này', 'Xem kết quả bên dưới — nốt xanh là đúng, nốt đỏ là trượt.', stars>=2?'good':'');
+    jingle(stars>=2); vibrate(stars===3?[40,60,40]:30);
+  }
+
+  // ---------- Tap handling ----------
+  function doTap(x,y){
+    // Gõ thử tự do: luôn phát tiếng ngay, kể cả khi chưa bấm "Bắt đầu gõ",
+    // để học sinh tập tay trước. Chỉ ghi lại nhịp để chấm điểm khi đang chơi.
+    tapSound(); vibrate(18);
+    var bd=beatDur();
+    var musicElapsed = state.mode==='play' ? (performance.now()-state.startAt)/1000 - 4*bd : null;
+    if(musicElapsed!==null && musicElapsed>=-bd*0.4){ state.taps.push(musicElapsed); }
+    // ripple
+    var r=document.createElement('span'); r.className='ripple';
+    var rect=tapPad.getBoundingClientRect();
+    var size=Math.max(rect.width,rect.height);
+    r.style.width=r.style.height=size+'px';
+    r.style.left=((x||rect.left+rect.width/2)-rect.left-size/2)+'px';
+    r.style.top=((y||rect.top+rect.height/2)-rect.top-size/2)+'px';
+    tapPad.appendChild(r);
+    setTimeout(function(){ r.remove(); },480);
+    tapPad.classList.add('pressed'); setTimeout(function(){ tapPad.classList.remove('pressed'); },120);
+    // flash nearest upcoming note visually (chỉ khi đang chơi và đang chấm điểm)
+    if(musicElapsed!==null){
+      var exp=currentExpanded();
+      var bestIdx=-1,bestDiff=1e9;
+      exp.notes.forEach(function(n,i){ if(n.type!=='n')return; var d=Math.abs(musicElapsed-n.start*bd); if(d<bestDiff){bestDiff=d;bestIdx=i;} });
+      if(bestIdx>=0 && noteEls[bestIdx]){ noteEls[bestIdx].classList.remove('tapped'); void noteEls[bestIdx].offsetWidth; noteEls[bestIdx].classList.add('tapped'); }
+    }
+  }
+  tapPad.addEventListener('pointerdown', function(e){ e.preventDefault(); doTap(e.clientX,e.clientY); });
+  document.addEventListener('keydown', function(e){
+    if(e.code==='Space' && !e.repeat){ e.preventDefault(); var rect=tapPad.getBoundingClientRect(); doTap(rect.left+rect.width/2, rect.top+rect.height/2); }
+  });
+
+  // ---------- Metronome (free practice) ----------
+  function stopMetronome(){
+    if(state.metroTimer){ clearInterval(state.metroTimer); state.metroTimer=null; }
+    state.metroOn=false; $('metroBtn').textContent='⏱️ Máy gõ nhịp: Tắt'; $('metroBtn').classList.remove('metro-on');
+    beatNumEls.forEach(function(e){ e.classList.remove('on'); });
+  }
+  function startMetronome(){
+    audio();
+    state.metroOn=true; $('metroBtn').textContent='⏱️ Máy gõ nhịp: Đang bật'; $('metroBtn').classList.add('metro-on');
+    var beat=0;
+    tickSound(true);
+    flashBeat(0);
+    state.metroTimer=setInterval(function(){
+      beat=(beat+1)%4; tickSound(beat===0); flashBeat(beat);
+    }, beatDur()*1000);
+  }
+  function flashBeat(b){
+    beatNumEls.forEach(function(e,i){ e.classList.toggle('on', i===b); });
+  }
+  $('metroBtn').addEventListener('click', function(){
+    if(state.mode==='play'||state.mode==='demo'||state.mode==='count') return;
+    if(state.metroOn) stopMetronome(); else startMetronome();
+  });
+
+  // ---------- Controls ----------
+  document.querySelectorAll('.seg button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.seg button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.level=btn.getAttribute('data-level'); state.idx=0;
+      state.bpm=LEVEL_BPM[state.level];
+      $('bpmRange').value=state.bpm; $('bpmVal').textContent=state.bpm;
+      cancelTimeline(); state.mode='idle'; clearNoteStates();
+      resultBox.classList.remove('show'); againBtn.style.display='none'; nextRoundBtn.style.display='none';
+      renderPattern();
+      setPhase('Đã đổi cấp độ: '+LEVEL_LABEL[state.level],'Gõ thử vào nút trống để tập tay, hoặc bấm “Nghe mẫu” để làm quen với mẫu mới.');
+    });
+  });
+  function goPattern(delta){
+    var len=PATTERNS[state.level].length;
+    state.idx=(state.idx+delta+len)%len;
+    cancelTimeline(); state.mode='idle'; clearNoteStates();
+    resultBox.classList.remove('show'); againBtn.style.display='none'; nextRoundBtn.style.display='none';
+    renderPattern(); setPhase('Mẫu mới!','Nghe mẫu trước rồi hãy gõ nhé.');
+  }
+  $('prevPattern').addEventListener('click', function(){ goPattern(-1); });
+  $('nextPattern').addEventListener('click', function(){ goPattern(1); });
+  $('shufflePattern').addEventListener('click', function(){
+    var len=PATTERNS[state.level].length, n=state.idx;
+    if(len>1){ while(n===state.idx){ n=Math.floor(Math.random()*len); } }
+    state.idx=n;
+    cancelTimeline(); state.mode='idle'; clearNoteStates();
+    resultBox.classList.remove('show'); againBtn.style.display='none'; nextRoundBtn.style.display='none';
+    renderPattern(); setPhase('Mẫu ngẫu nhiên!','Nghe mẫu trước rồi hãy gõ nhé.');
+  });
+  $('bpmRange').addEventListener('input', function(e){
+    state.bpm=parseInt(e.target.value,10); $('bpmVal').textContent=state.bpm;
+    if(state.metroOn){ stopMetronome(); startMetronome(); }
+  });
+  demoBtn.addEventListener('click', playDemo);
+  startBtn.addEventListener('click', startPlay);
+  againBtn.addEventListener('click', function(){ startPlay(); });
+  nextRoundBtn.addEventListener('click', function(){ goPattern(1); });
+
+  // ---------- Init ----------
+  renderPattern();
+  setPhase('Sẵn sàng chưa?','Cứ gõ thử vào nút trống bên dưới để nghe tiếng và tập tay trước — không cần bấm Bắt đầu. Khi sẵn sàng, bấm “Nghe mẫu” hoặc “Bắt đầu gõ”.');
+})();
+</script>
+</body>
+</html>
