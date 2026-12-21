@@ -230,12 +230,20 @@
   .hint{margin-top:12px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:0 8px}
   kbd{background:var(--card);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800;color:var(--ink)}
   @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+
+  /* Nút về trang chủ đứng đầu hàng điểm số: hàng này vốn tự xuống dòng
+     nên điện thoại vẫn hai hàng như cũ, khuông và nút gõ không bị che. */
+  .mv-home{display:flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:48px;padding:10px 16px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);font-weight:800;font-size:14px;line-height:1;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .mv-home span{font-size:19px;line-height:1}
+  .mv-home:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="topbar" aria-label="Điểm số">
+    <a class="mv-home" href="https://mvstudio238.github.io/" aria-label="Về trang chủ Công cụ hỗ trợ học nhạc"><span aria-hidden="true">⌂</span> Trang chủ</a>
     <div class="stat"><div class="label">Điểm vòng này</div><div class="value" id="statScore">0</div></div>
     <div class="stat"><div class="label">Đúng liên tiếp</div><div class="value" id="statCombo">0 <small>lần</small></div></div>
     <div class="stat"><div class="label">Tổng sao</div><div class="value stars-mini" id="statStars">☆☆☆</div></div>
